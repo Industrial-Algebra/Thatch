@@ -1,0 +1,17 @@
+[package]
+name = "thatch-cayley"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Cayley-Dickson algebras of dimension 1-64: the BDI product, the ladder of lost properties, and exact zero-divisor classification"
+repository = "https://github.com/Industrial-Algebra/Thatch"
+keywords = ["mathematics", "algebra", "octonions", "sedenions", "cayley-dickson"]
+categories = ["mathematics", "science"]
+
+[features]
+default = ["std"]
+std = ["thatch-core/std"]
+
+[dependencies]
+thatch-core = { version = "0.2.0", path = "../thatch-core", default-features = false }

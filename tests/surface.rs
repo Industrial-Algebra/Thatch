@@ -89,3 +89,27 @@ fn every_0_1_0_path_is_public_and_names_the_thatch_core_item() {
     assert!(same_item(dict::pairing, thatch_core::dict::pairing));
     assert!(same_item(strata::strata, thatch_core::strata::strata));
 }
+
+/// The `cayley` feature adds one module — `thatch::cayley` — and changes nothing else: the
+/// tests above run in both modes, and this item proves the rung's items are the rung crate's
+/// own items, not wrappers.
+#[cfg(feature = "cayley")]
+#[test]
+fn cayley_rung_reexport() {
+    use thatch::cayley::{classify_product, is_zero_divisor_pair, CayleyDickson, Rung};
+
+    assert_eq!(Rung::Sedenion.dimension(), 16);
+
+    let x = CayleyDickson::<16>::unit(3).expect("in range")
+        + CayleyDickson::unit(10).expect("in range");
+    let y = CayleyDickson::<16>::unit(6).expect("in range")
+        - CayleyDickson::unit(15).expect("in range");
+    assert_eq!(is_zero_divisor_pair(&x, &y), Ok(true));
+    assert_eq!(classify_product(&x, &y), Ok(OmegaValue::StructuralZero));
+
+    // The same function item, not a same-signature wrapper.
+    assert!(same_item(
+        thatch::cayley::is_zero_divisor_pair::<16>,
+        thatch_cayley::is_zero_divisor_pair::<16>
+    ));
+}

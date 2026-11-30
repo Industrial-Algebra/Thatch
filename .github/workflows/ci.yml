@@ -59,6 +59,9 @@ jobs:
       - name: Check no-default-features build (every crate)
         if: matrix.features == ''
         run: cargo check --workspace --no-default-features
+      - name: Host feature-off build of thatch-cayley (not a target-level no_std check)
+        if: matrix.features == ''
+        run: cargo build -p thatch-cayley --no-default-features
       - name: thatch-core declares no normal dependencies (declaration-authoritative)
         if: matrix.features == ''
         run: |
@@ -76,5 +79,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build docs
         run: cargo doc --workspace --all-features --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - name: Build docs (no default features)
+        run: cargo doc --workspace --no-deps --no-default-features
         env:
           RUSTDOCFLAGS: -D warnings

@@ -25,6 +25,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `thatch-core` on crates.io — the dependency-free floor of the
   workspace. Depend on `thatch`; `thatch-core` exists for the umbrella.
+- **`thatch-cayley`** — the Cayley–Dickson rung, behind the optional
+  `cayley` feature: the algebras of dimension 1–64 with the
+  Biss–Dugger–Isaksen product, conjugation and the quadratic form;
+  the ladder of lost properties (`Rung`, `Property`); and exact
+  zero-divisor classification over the dyadic values the stored `f64`
+  coordinates are (`is_zero_divisor_pair`, `classify_product`,
+  `zero_divisor_pair_exact`), which tags a product with the core's
+  `OmegaValue`. Normalized two-term unit witnesses are enumerated
+  lazily (`TwoTermUnitWitnesses`).
 
 ## [0.1.0] — 2026-09-15
 

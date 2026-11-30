@@ -19,6 +19,7 @@
 //!
 //! - `std` (default): Standard library support (forwarded to
 //!   `thatch-core`)
+//! - `cayley` (optional): adds the `thatch::cayley` module (the Cayley-Dickson rung)
 //!
 //! ## Usage
 //!
@@ -52,6 +53,10 @@ pub use thatch_core::strata::{Stratum, StratumPoset};
 // from `thatch_core::strata::strata` would be E0252.
 pub use thatch_core::strata;
 pub use thatch_core::{dict, error, grassmannian, partition};
+
+/// Cayley-Dickson rung (feature `cayley`).
+#[cfg(feature = "cayley")]
+pub use thatch_cayley as cayley;
 
 #[cfg(test)]
 mod paths {

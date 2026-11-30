@@ -12,15 +12,17 @@ categories = ["mathematics", "science"]
 [features]
 default = ["std"]
 std = ["thatch-core/std"]
+cayley = ["dep:thatch-cayley"]
 
 [dependencies]
 # `default-features = false`: core's `std` is reached ONLY through this
 # crate's `std` feature, so `--no-default-features` on the umbrella
 # disables it on the core too.
 thatch-core = { version = "0.2.0", path = "thatch-core", default-features = false }
+thatch-cayley = { version = "0.2.0", path = "thatch-cayley", default-features = false, optional = true }
 
 [workspace]
-members = ["thatch-core"]
+members = ["thatch-core", "thatch-cayley"]
 # Load-bearing: under resolver 1, `cargo check --workspace
 # --no-default-features` is accepted but keeps the core's default
 # features; resolvers 2 and 3 disable them. Do not remove.
