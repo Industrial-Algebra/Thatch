@@ -7,6 +7,7 @@
 
 - [Strata: Partitions and Schubert Varieties](./concepts/strata.md)
 - [Ω: Structured Emptiness](./concepts/omega.md)
+- [Cayley–Dickson Algebras](./cayley.md)
 
 # Guide
 

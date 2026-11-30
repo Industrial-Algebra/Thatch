@@ -1,7 +1,8 @@
 # Thatch — Agent Operating Map
 
-> A small Rust workspace — `thatch-core`, a zero-dependency crate, under
-> the `thatch` umbrella: combinatorial tools for Schubert
+> A small Rust workspace — `thatch-core`, a zero-dependency crate, and
+> `thatch-cayley`, the Cayley–Dickson rung behind the optional `cayley`
+> feature — under the `thatch` umbrella: combinatorial tools for Schubert
 > varieties on Grassmannians — stratum posets and intersection
 > classification. Thatch depends on **nothing** in the IA ecosystem.
 
@@ -35,16 +36,18 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps
 ```
 
 CI (`.github/workflows/ci.yml`) mirrors this matrix on `develop`/`main`
-plus a `cargo check --workspace --no-default-features` build check.
-Package-scoped CI gates use `--workspace` (formatting uses `--all`);
-publish is two ordered jobs (`thatch-core`, then `thatch`). Toolchain:
-nightly, pinned in `rust-toolchain.toml`.
+plus a `cargo check --workspace --no-default-features` build check and a
+host feature-off build of `thatch-cayley`. Package-scoped CI gates use
+`--workspace` (formatting uses `--all`); publish is three ordered jobs
+(`thatch-core`, then `thatch-cayley`, then `thatch`). Toolchain: nightly,
+pinned in `rust-toolchain.toml`.
 
 ## Read-first routing
 
 | Task | Read |
 |---|---|
 | What the crate computes | `thatch-core/src/strata.rs`, `thatch-core/src/dict.rs`, `book/src/` |
+| What the Cayley rung computes | `thatch-cayley/src/` |
 | Conventions | `/skill:ia-coding-standards` |
 | Release mechanics | `/skill:ia-gitflow`, `/skill:ia-release-polish` |
 | Research direction (private) | IA-documents `Thatch/` |

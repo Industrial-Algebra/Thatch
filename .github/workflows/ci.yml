@@ -59,6 +59,9 @@ jobs:
       - name: Check no-default-features build (every crate)
         if: matrix.features == ''
         run: cargo check --workspace --no-default-features
+      - name: Host feature-off build of thatch-cayley (not a target-level no_std check)
+        if: matrix.features == ''
+        run: cargo build -p thatch-cayley --no-default-features
       - name: thatch-core declares no normal dependencies (declaration-authoritative)
         if: matrix.features == ''
         run: |
