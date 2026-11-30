@@ -68,9 +68,8 @@ Empty below the sedenions, the censuses are
 | Sexagintaquattuorion | 64 | 15,960 | 930 |
 
 At dimensions 16, 32 and 64 all `(h − 1)(h − 2)` such left supports occur,
-and the right supports form the same set. Below dimension 16 the census is
-even though `(h − 1)(h − 2)` would predict six supports at 8: the octonions
-have no zero divisors, so the shape count does not apply there.
+and the right supports form the same set. Below dimension 16 the census is empty. At dimension 8 the shape formula counts six
+candidate supports, but the octonions have no zero divisors, so none occurs.
 
 ## The Ω tag
 

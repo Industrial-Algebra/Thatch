@@ -16,8 +16,9 @@ posets and intersection classification.
   algebras of dimension 1–64, the ladder of lost properties, and exact
   zero-divisor classification tagged with `OmegaValue`.
 
-One dependency — `thatch-core`, which has none (an empty `[dependencies]`,
-enforced by a test). TDD throughout — every fixture is regression-tested.
+By default one dependency — `thatch-core`, which has none (an empty `[dependencies]`,
+enforced by a test); enabling `cayley` adds `thatch-cayley`. TDD throughout — every fixture is
+regression-tested.
 
 ## Layout
 

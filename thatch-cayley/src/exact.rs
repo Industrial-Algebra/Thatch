@@ -606,7 +606,8 @@ mod tests {
         let top = Int::from_u64(1).shl(4223).expect("fits the width");
         assert_eq!(top.bit_len(), 4224);
         assert_eq!(top.add(&top), Err(CayleyError::ExactArithmeticOverflow));
-        // `2^4223 + 1` still fits (limb 65 = 2^63 | 1): only a carry out of limb 65 overflows.
+        // `2^4223 + 1` still fits: limb 65 holds 2^63 and limb 0 holds 1. Only a carry out of
+        // limb 65 overflows.
         let one = Int::from_u64(1);
         assert!(top.add(&one).is_ok());
         let below = Int::from_u64(1).shl(4222).expect("fits the width");
