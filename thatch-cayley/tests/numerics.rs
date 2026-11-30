@@ -4,7 +4,9 @@
 //! Numerics: the dyadic lift is exact and honest, the extremal finite suite, non-finite inputs
 //! and shapes, and inverses.
 
-use thatch_cayley::{classify_product, is_zero_divisor_pair, CayleyDickson, CayleyError};
+use thatch_cayley::{
+    classify_product, is_zero_divisor_pair, zero_divisor_pair_exact, CayleyDickson, CayleyError,
+};
 use thatch_core::OmegaValue;
 
 fn e<const N: usize>(i: usize) -> CayleyDickson<N> {
@@ -45,18 +47,29 @@ fn t15_dyadic_lift_is_exact_and_honest() {
     assert_eq!(is_zero_divisor_pair(&x, &y), Ok(false));
     assert_eq!(classify_product(&x, &y), Ok(OmegaValue::Positive));
 
-    // A rounded product is not the exact one: y4 is negative and y11 is zero, yet the f64 product
-    // puts nonzero mass at exactly those two indices — which is why no tolerance can be honest.
+    // A rounded product is not the exact one. The exact product has mass at e4..e11
+    // (2^-54 times 7, -14, 3, 24, -8, 9, 18, -19); the f64 product has nonzero coordinates
+    // only at 4, 5 and 11 — in particular it drops e6, where the exact residual is 3·2^-54.
+    // So no tolerance can be honest: the rounded path says nothing about the exact one.
     let rounded = x.product(y).coords();
+    for i in (0..4).chain(12..16) {
+        assert_eq!(rounded[i], 0.0, "rounded e{i}");
+    }
     assert_ne!(rounded[4], 0.0);
+    assert_ne!(rounded[5], 0.0);
     assert_ne!(rounded[11], 0.0);
+    assert_eq!(rounded[6], 0.0);
+    assert_eq!(rounded[7], 0.0);
+    assert_eq!(rounded[8], 0.0);
+    assert_eq!(rounded[9], 0.0);
+    assert_eq!(rounded[10], 0.0);
 
     // y' = 643371375338641 · v: every coordinate exactly representable.
     let mut ypc = [0.0f64; 16];
     for i in 0..16 {
         let exact = (vc[i] as i64) * 643_371_375_338_641i64;
         ypc[i] = vc[i] * 643_371_375_338_641.0;
-        assert_eq!(ypc[i], exact as f64, "coordinate {i} is exact");
+        assert_eq!(ypc[i] as i64, exact, "coordinate {i} is exact");
     }
     let yp = CayleyDickson::<16>::new(ypc);
     assert_eq!(is_zero_divisor_pair(&x, &yp), Ok(true));
@@ -155,4 +168,26 @@ fn t18_inverse() {
         1.0, -2.0, 3.0, -4.0, 5.0, -6.0, 7.0, -8.0, 9.0, -10.0, 11.0, -12.0, 13.0, -14.0, 15.0, 0.0,
     ]);
     assert_eq!(e::<16>(0).product(x), x);
+
+    // A tiny nonzero norm whose reciprocal overflows `f64`: the inverse is still representable
+    // when each coordinate is divided by the norm directly (PR #11 review round 1, P3).
+    // 2^-520 by its bits (biased exponent 1023 − 520); its inverse is 2^520 (1023 + 520).
+    let tiny = CayleyDickson::<2>::new([f64::from_bits((1023 - 520) << 52), 0.0]);
+    let expected = CayleyDickson::<2>::new([f64::from_bits((1023 + 520) << 52), -0.0]);
+    assert_eq!(tiny.inverse(), Some(expected));
+    assert_eq!(tiny.inverse().map(|x| x.product(tiny)), Some(e::<2>(0)));
+}
+
+/// T22 — a carry past the operands' top limb that still fits the width is not an overflow
+/// (PR #11 review round 1, P1 regression). Emitter: `[134217728, 134217728]·[1, 1]` is
+/// `268435456e1` (the imaginary sum `2^2175 + 2^2175 = 2^2176` carries into limb 34, which is
+/// the operands' top); `[i64::MIN, i64::MIN]·[1, 1]` is `-18446744073709551616e1`.
+#[test]
+fn t22_intra_width_carry_is_not_overflow() {
+    let x = CayleyDickson::<2>::new([134_217_728.0; 2]);
+    let y = CayleyDickson::<2>::new([1.0; 2]);
+    assert_eq!(x.product(y), CayleyDickson::<2>::new([0.0, 268_435_456.0]));
+    assert_eq!(classify_product(&x, &y), Ok(OmegaValue::Positive));
+    assert_eq!(is_zero_divisor_pair(&x, &y), Ok(false));
+    assert_eq!(zero_divisor_pair_exact(&[i64::MIN; 2], &[1; 2]), Ok(false));
 }

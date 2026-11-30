@@ -75,7 +75,9 @@ impl<const N: usize> CayleyDickson<N> {
         CayleyDickson(coords)
     }
 
-    /// The element filling `coords`, or [`CayleyError::DimensionMismatch`].
+    /// The element filling `coords`, or [`CayleyError::DimensionMismatch`] when the slice
+    /// does not have `N` coordinates. Construction checks shape only: non-finite coordinates
+    /// are accepted here and rejected, with their index, by the exact classifiers.
     pub fn from_slice(coords: &[f64]) -> Result<Self, CayleyError> {
         let () = Self::CHECK;
         if coords.len() != N {
@@ -146,7 +148,15 @@ impl<const N: usize> CayleyDickson<N> {
         if n == 0.0 || !n.is_finite() {
             return None;
         }
-        Some(self.conj() * (1.0 / n))
+        // Divide each coordinate directly: `1 / n` can overflow to infinity for a tiny
+        // nonzero norm whose inverse is still representable (`n = 2^-1040` → `2^1040`).
+        let mut coords = self.conj().0;
+        let mut i = 0;
+        while i < N {
+            coords[i] /= n;
+            i += 1;
+        }
+        Some(CayleyDickson(coords))
     }
 }
 

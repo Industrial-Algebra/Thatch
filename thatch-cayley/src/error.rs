@@ -10,7 +10,8 @@ use core::fmt;
 pub enum CayleyError {
     /// A coordinate is NaN or infinite; exact classification is only defined for finite values.
     NonFiniteCoordinate {
-        /// Flat index over `x` then `y` (x's coordinates `0..N`, then y's `N..2N`).
+        /// Flat index: over `x` then `y` for pairs (x's coordinates `0..N`, then y's
+        /// `N..2N`); the local index for a single element.
         index: usize,
         /// The offending coordinate.
         value: f64,

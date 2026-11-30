@@ -231,7 +231,9 @@ fn decode(value: f64) -> Option<(bool, u64, u32)> {
     }
 }
 
-/// `a + b` on magnitudes, or `None` if a carry escaped the top limb.
+/// `a + b` on magnitudes, or `None` if a carry escaped the 66-limb width. `top` is the
+/// operands' occupied length; a carry out of limb `top − 1` lands in limb `top`, which is
+/// inside the width whenever `top < LIMBS` (PR #11 review round 1, P1).
 fn mag_add(a: &[u64; LIMBS], b: &[u64; LIMBS], top: usize) -> Option<[u64; LIMBS]> {
     let mut out = [0u64; LIMBS];
     let mut carry = 0u64;
@@ -245,7 +247,10 @@ fn mag_add(a: &[u64; LIMBS], b: &[u64; LIMBS], top: usize) -> Option<[u64; LIMBS
         i += 1;
     }
     if carry != 0 {
-        return None;
+        if top == LIMBS {
+            return None;
+        }
+        out[top] = carry;
     }
     Some(out)
 }
@@ -568,5 +573,43 @@ mod tests {
         for i in (0..4).chain(12..16) {
             assert!(out[i].is_zero(), "coordinate e{i} is zero");
         }
+    }
+
+    /// U5 — a carry past the operands' top limb that still fits the width is kept, not
+    /// reported as overflow (PR #11 review round 1, P1).
+    #[test]
+    fn u5_carry_past_top_limb_fits() {
+        // 2^2175 is limb 33 bit 63 (top = 34); its double is limb 34 bit 0 — a carry into `top`.
+        let a = Int::from_u64(1).shl(2175).expect("no overflow");
+        assert_eq!(
+            a.add(&a).expect("a carry that fits is not an overflow"),
+            Int::from_u64(1).shl(2176).expect("no overflow")
+        );
+        // The same through the product: (2^27 + 2^27 i)(1 + i) = 2^28 i, lifted.
+        let x = [Int::from_i64(1 << 27), Int::from_i64(1 << 27)];
+        let y = [Int::from_i64(1), Int::from_i64(1)];
+        let mut out = [Int::ZERO; 2];
+        cd_product(&x, &y, &mut out).expect("no overflow");
+        assert!(out[0].is_zero());
+        assert_eq!(out[1], Int::from_i64(1 << 28));
+        // A single limb carrying into the next: 2^63 + 2^63 = 2^64.
+        let h = Int::from_u64(1 << 63);
+        assert_eq!(
+            h.add(&h).expect("fits"),
+            Int::from_u64(1).shl(64).expect("no overflow")
+        );
+    }
+
+    /// U6 — a carry that escapes the 66-limb width is reported, in both profiles.
+    #[test]
+    fn u6_true_carry_overflow_is_reported() {
+        let top = Int::from_u64(1).shl(4223).expect("fits the width");
+        assert_eq!(top.bit_len(), 4224);
+        assert_eq!(top.add(&top), Err(CayleyError::ExactArithmeticOverflow));
+        // `2^4223 + 1` still fits (limb 65 = 2^63 | 1): only a carry out of limb 65 overflows.
+        let one = Int::from_u64(1);
+        assert!(top.add(&one).is_ok());
+        let below = Int::from_u64(1).shl(4222).expect("fits the width");
+        assert!(below.add(&below).is_ok());
     }
 }

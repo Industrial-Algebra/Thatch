@@ -41,8 +41,9 @@ the octonion table is a test.
 
 A finite `f64` is a dyadic rational. Scaling every coordinate by the common
 factor `2^1074` — the scale that makes the least positive subnormal an
-integer — turns an element into a vector of exact integers with fewer than
-2,098 bits each, and its product into integers with fewer than 4,202 bits.
+integer — turns an element into a vector of exact integers with at most
+2,098 magnitude bits each, and its product into integers with at most 4,202
+magnitude bits each (`f64::MAX` and the all-`f64::MAX` product attain them).
 The classifier computes with those integers, so "this product is zero" is a
 question about integers, not about tolerances: `v/3` and
 `v/3 + 2⁻⁶⁰e₄` are the same stored value, and both are nonzero. The
@@ -53,8 +54,11 @@ that were meant.
 
 A *two-term unit witness* is a pair `(e_a + e_b)(e_c + σ e_d) = 0` with
 `a < b`, `c < d` and `σ = ±1`. The enumeration is **normalized**: the left
-relative sign is fixed positive, so the mirror image is not listed. Empty
-below the sedenions, the censuses are
+relative sign is fixed positive and the left support is restricted to
+`(i, h + j)` with `1 ≤ i, j < h`, `i ≠ j` and `h = dimension / 2`, so neither
+the mirror image nor an embedded lower rung's witness (such as
+`(e₁ + e₁₀)(e₄ − e₁₅)` inside the 32- and 64-dimensional algebras) is listed.
+Empty below the sedenions, the censuses are
 
 | rung | dimension | witnesses | left supports |
 |---|---|---|---|
@@ -63,9 +67,10 @@ below the sedenions, the censuses are
 | Trigintaduonion | 32 | 1,848 | 210 |
 | Sexagintaquattuorion | 64 | 15,960 | 930 |
 
-Left supports are exactly `{(i, h + j)}` with `1 ≤ i, j ≤ h − 1`, `i ≠ j` and
-`h = dimension / 2`, hence `(h − 1)(h − 2)` of them; the right supports are
-the same set.
+At dimensions 16, 32 and 64 all `(h − 1)(h − 2)` such left supports occur,
+and the right supports form the same set. Below dimension 16 the census is
+even though `(h − 1)(h − 2)` would predict six supports at 8: the octonions
+have no zero divisors, so the shape count does not apply there.
 
 ## The Ω tag
 

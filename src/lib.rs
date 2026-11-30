@@ -19,8 +19,7 @@
 //!
 //! - `std` (default): Standard library support (forwarded to
 //!   `thatch-core`)
-//! - `cayley` (optional): the Cayley-Dickson rung, re-exported as
-//!   [`cayley`]
+//! - `cayley` (optional): adds the `thatch::cayley` module (the Cayley-Dickson rung)
 //!
 //! ## Usage
 //!

@@ -22,7 +22,8 @@ const B_POWER_ASSOCIATIVE: u16 = 1 << 9;
 pub struct Property(u16);
 
 impl Property {
-    /// Ordered: `xy = yx` is not assumed for the multiplication of the underlying field.
+    /// Ordered: admits a total order compatible with addition and with multiplication of
+    /// positive elements (true of the reals; `i² = −1` precludes it for the complexes).
     pub const ORDERED: Property = Property(B_ORDERED);
     /// Commutative: `xy = yx` for all elements.
     pub const COMMUTATIVE: Property = Property(B_COMMUTATIVE);
